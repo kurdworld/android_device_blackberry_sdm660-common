@@ -125,7 +125,10 @@ PRODUCT_PACKAGES += \
     android.hardware.bluetooth.audio@2.0-impl \
     vendor.qti.hardware.btconfigstore@1.0.vendor
 
-# AOSP Software Keymaster 4.0 + Gatekeeper (supports FBE v2)
+# AOSP software keymaster 4.0 (software-only keys) and the gatekeeper
+# interface. The software gatekeeper service is deliberately disabled in
+# init.target.rc so the QTI gatekeeper stays registered and its auth tokens
+# match the QTI keymaster TA.
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@4.0-service \
     android.hardware.gatekeeper@1.0-service.software \
@@ -274,6 +277,11 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.lights-service.blackberry
 
+# Touch (KeyDisabler)
+PRODUCT_PACKAGES += \
+    vendor.lineage.touch-service.blackberry \
+    vendor.lineage.touch-V1-ndk
+
 # LiveDisplay
 #PRODUCT_PACKAGES += \
 #    vendor.lineage.livedisplay-service.sdm
@@ -411,6 +419,7 @@ PRODUCT_PACKAGES += \
     init.qcom.sh \
     init.qcom.usb.sh \
     init.qti.qseecomd.sh \
+    key2_iw \
 
 # RenderScript
 PRODUCT_PACKAGES += \

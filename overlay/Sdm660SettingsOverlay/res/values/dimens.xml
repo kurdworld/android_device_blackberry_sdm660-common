@@ -10,8 +10,8 @@
 
     <!--
          Generate seven display-size choices in 40dpi steps around the
-         420dpi base density: 300, 340, 380, 420, 460, 500, 540
-         rather than the previous 294, 336, 378, 420, 460, 500, 540.
+         380dpi base density: 260, 300, 340, 380, 420, 460, 500.
     -->
-    <fraction name="display_density_min_scale">71.428571%</fraction>
+    <fraction name="display_density_min_scale">68.421053%</fraction>
+    <fraction name="display_density_max_scale">131.579%</fraction>
 </resources>

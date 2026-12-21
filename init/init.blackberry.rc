@@ -36,6 +36,17 @@ on post-fs-data
     chmod 0644 /sys/devices/virtual/tp_device/tp_button/button_enable
     chmod 0644 /sys/class/tp_device/tp_gesture/gesture_enable
 
+# Keep the capacitive navigation keys off while the on-screen navigation bar is on.
+on property:persist.vendor.touch.navkeys_disabled=1
+    wait /sys/devices/virtual/tp_device/tp_button/button_enable 5
+    write /sys/devices/virtual/tp_device/tp_button/button_enable 0
+    wait /sys/class/leds/button-backlight/brightness 5
+    write /sys/class/leds/button-backlight/brightness 0
+
+on property:persist.vendor.touch.navkeys_disabled=0
+    wait /sys/devices/virtual/tp_device/tp_button/button_enable 5
+    write /sys/devices/virtual/tp_device/tp_button/button_enable 1
+
 # Power
 on property:sys.boot_completed=1
     # Enable PowerHAL hint processing

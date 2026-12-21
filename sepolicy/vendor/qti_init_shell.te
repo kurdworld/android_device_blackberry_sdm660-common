@@ -37,3 +37,10 @@ allow qti_init_shell proc_page_cluster:file w_file_perms;
 # those kernel monitors so the CPU-to-DDR latency devices do not remain
 # on the powersave governor.
 allow qti_init_shell self:perf_event cpu;
+
+# Persistent dirty-writeback sysctls and nl80211 Wi-Fi power-save control
+# (via the vendor copy of iw labeled qti_init_shell_exec) from post_boot.
+allow qti_init_shell { proc_dirty proc_dirty_ratio }:file w_file_perms;
+allow qti_init_shell self:capability net_raw;
+allow qti_init_shell self:netlink_generic_socket create_socket_perms_no_ioctl;
+allow qti_init_shell self:udp_socket create_socket_perms;

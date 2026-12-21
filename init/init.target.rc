@@ -68,17 +68,39 @@ on property:sys.boot_completed=1
 on post-fs-data
     exec u:r:su:s0 -- /vendor/bin/init.devnodes.sh
 
-# The stock keymaster@3.0 QTI service loads its passthrough implementation from
-# android.hardware.keymaster@3.0-impl.so, which this vendor image does not ship
-# (only the legacy -impl-qti hw_module wrapped by the 4.0 service), so it exits
-# immediately and init restarts it every ~5 s for the whole uptime. keystore2
-# only talks to the 4.0 service, so keep the leftover disabled.
+# The QTI keymaster@3.0 service loads the vendor -impl-qti passthrough library,
+# talks to the TEE keymaster TA, and gives keystore2 a TrustedEnvironment device
+# for key attestation. The AOSP 4.0 software service stays enabled for
+# software-only keys.
 service keymaster-3-0 /vendor/bin/hw/android.hardware.keymaster@3.0-service-qti
     class early_hal
     user system
     group system drmrpc
     override
+    interface android.hardware.keymaster@3.0::IKeymasterDevice default
+
+# The QTI gatekeeper and keymaster TAs share the TEE auth-token key, so they
+# must be used as a pair. The AOSP software gatekeeper must not take over the
+# HIDL instance: init starts "hal" after "early_hal", and hwservicemanager lets
+# the later registration replace the earlier one, so the software HAL would
+# issue tokens that the QTI keymaster rejects with KEY_USER_NOT_AUTHENTICATED
+# (breaks PIN verification and fingerprint auth). Keep the package installed so
+# this override always has a target, but never start it.
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service.software
+    class hal
+    user system
+    group system
+    override
     disabled
+
+# Give the QTI gatekeeper the VINTF interface entry that the stock vendor .rc
+# does not declare, matching the keymaster service above.
+service gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service-qti
+    class early_hal
+    user system
+    group system
+    override
+    interface android.hardware.gatekeeper@1.0::IGatekeeper default
 
 on init
     write /dev/stune/foreground/schedtune.sched_boost_no_override 1

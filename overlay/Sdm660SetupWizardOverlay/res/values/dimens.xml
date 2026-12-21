@@ -5,8 +5,9 @@
 -->
 <resources>
     <!--
-        The KEY2's screen is only 411dp wide. The stock 48sp welcome title wraps over several
-        lines and reads as oversized, so use a size that still fits the GLIF expressive layout.
+        The KEY2's panel is 1080px wide. At the 380dpi baseline the stock 48sp welcome title
+        still wraps over several lines and reads as oversized, so use a size that fits the
+        GLIF expressive layout.
     -->
     <dimen name="welcome_title_text_size">36sp</dimen>
     <dimen name="welcome_title_line_height">44dp</dimen>

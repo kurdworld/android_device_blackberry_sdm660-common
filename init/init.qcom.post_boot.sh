@@ -247,7 +247,7 @@ function configure_zram_parameters() {
     # For 1GB Go device, size = 768MB, set same for Non-Go.
     # For 2GB-3GB Non-Go device, size = 1GB
     # For 3GB-5GB Non-Go device, size = 2GB (Key2 LE)
-    # For >=5GB Non-Go device, size = 2.5GB (Key2)
+    # For >=5GB Non-Go device, size = 3.5GB (Key2)
     if [ -f /sys/block/zram0/disksize ]; then
         if [ $MemTotal -le 524288 ]; then
             echo 402653184 > /sys/block/zram0/disksize
@@ -258,8 +258,8 @@ function configure_zram_parameters() {
         elif [ $MemTotal -le 5242880 ]; then
             echo 2147483648 > /sys/block/zram0/disksize
         else
-            # Set Zram disk size=2.5GB for >=5GB Non-Go targets.
-            echo 2684354560 > /sys/block/zram0/disksize
+            # Set Zram disk size=3.5GB for >=5GB Non-Go targets.
+            echo 3758096384 > /sys/block/zram0/disksize
         fi
         mkswap /dev/block/zram0
         swapon /dev/block/zram0 -p 32758
@@ -437,9 +437,11 @@ else
     # (30 s expire, 10% background) let hundreds of MB accumulate before
     # writeback starts, which turns installs/downloads/photo sync into long
     # eMMC stalls. These match the values AOSP uses on low-RAM targets.
+    echo 10 > /proc/sys/vm/dirty_ratio
     echo 5 > /proc/sys/vm/dirty_background_ratio
     echo 200 > /proc/sys/vm/dirty_expire_centisecs
     echo 200 > /proc/sys/vm/dirty_writeback_centisecs
+    echo 100 > /proc/sys/vm/watermark_scale_factor
 
     configure_zram_parameters
 
@@ -2479,10 +2481,9 @@ case "$target" in
             # Set Memory parameters
             configure_memory_parameters
 
-            # Keep dentries and inodes resident (default is 100) so the
-            # launcher, task snapshots and dex/APK pages stay warm while
-            # anonymous pages are reclaimed to zram. Matches CalyxOS.
-            echo 50 > /proc/sys/vm/vfs_cache_pressure
+            # Reclaim dentries and inodes slightly more aggressively than the
+            # kernel default while anonymous pages are reclaimed to zram.
+            echo 120 > /proc/sys/vm/vfs_cache_pressure
 
             # Enable bus-dcvs using the kernel 4.19 devfreq node.
             cpubw=/sys/class/devfreq/soc:qcom,cpu-cpu-ddr-bw
@@ -4260,6 +4261,28 @@ esac
 misc_link=$(ls -l /dev/block/bootdevice/by-name/misc)
 real_path=${misc_link##*>}
 setprop persist.vendor.mmi.misc_dev_path $real_path
+
+# Keep Wi-Fi power save off once wlan0 is registered after boot. The Wi-Fi
+# stack may re-enable power save while bringing the interface up, so wait for
+# wlan0, give the stack time to settle, then hold power save off briefly.
+if [ "$(getprop ro.bootmode)" != "charger" ]; then
+    i=0
+    while [ $i -lt 60 ] && [ ! -d /sys/class/net/wlan0 ]; do
+        sleep 1
+        i=$((i+1))
+    done
+    if [ -d /sys/class/net/wlan0 ]; then
+        sleep 5
+        i=0
+        while [ $i -lt 60 ]; do
+            if [ "$(/vendor/bin/key2_iw dev wlan0 get power_save 2>/dev/null)" != "Power save: off" ]; then
+                /vendor/bin/key2_iw dev wlan0 set power_save off 2>/dev/null
+            fi
+            sleep 1
+            i=$((i+1))
+        done
+    fi
+fi
 
 # Charger mode runs this same oneshot service. Apply the low-power override
 # last so target-specific post-boot tuning cannot overwrite it.

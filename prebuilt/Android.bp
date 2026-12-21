@@ -1,0 +1,10 @@
+cc_prebuilt_binary {
+    name: "key2_iw",
+    srcs: ["key2_iw"],
+    vendor: true,
+    compile_multilib: "64",
+    strip: {
+        none: true,
+    },
+    check_elf_files: false,
+}

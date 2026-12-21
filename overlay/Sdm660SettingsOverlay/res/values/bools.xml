@@ -21,4 +21,6 @@
     <bool name="config_show_regulatory_info">true</bool>
     <!-- Indicates whether device has a front facing fingerprint sensor (not udfps). -->
     <bool name="config_is_front_facing_fps" translatable="false">true</bool>
+    <!-- Adaptive Connectivity is useful on this device's Wi-Fi/mobile handover. -->
+    <bool name="config_show_adaptive_connectivity" translatable="false">true</bool>
 </resources>

@@ -21,3 +21,6 @@ vendor_public_prop(vendor_touchkeypad_prop);
 
 # FocalTech host-side DT2W compatibility mode
 vendor_public_prop(vendor_focaltech_host_dt2w_prop);
+
+# On-screen navigation bar: capacitive navigation keys disabled
+vendor_internal_prop(vendor_touch_navkeys_prop);

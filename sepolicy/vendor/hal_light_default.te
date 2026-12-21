@@ -1,1 +1,2 @@
 allow hal_light_default vendor_hwkey_prop:file r_file_perms;
+allow hal_light_default sysfs_touch_nav_buttons:file r_file_perms;

@@ -44,5 +44,8 @@ persist.vendor.touchkeypad.scrolling_disabled    u:object_r:vendor_touchkeypad_s
 # FocalTech host-side DT2W compatibility mode
 persist.vendor.focaltech.host_dt2w               u:object_r:vendor_focaltech_host_dt2w_prop:s0 exact bool
 
+# On-screen navigation bar: capacitive navigation keys disabled
+persist.vendor.touch.navkeys_disabled           u:object_r:vendor_touch_navkeys_prop:s0
+
 # Custom prop to enable selecting zram compression algorithm
 persist.vendor.key2.zram.compressor     u:object_r:vendor_default_prop:s0

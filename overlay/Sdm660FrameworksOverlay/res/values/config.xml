@@ -19,9 +19,13 @@
 
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
-    <!-- Whether a software navigation bar should be shown. NOTE: in the future this may be
-         autodetected from the Configuration. -->
-    <bool name="config_showNavigationBar">false</bool>
+    <!-- Whether a software navigation bar should be shown. The KEY2 keeps its capacitive
+         navigation keys, but the on-screen bar is available and can be turned on or off in
+         Settings > Buttons. -->
+    <bool name="config_showNavigationBar">true</bool>
+    <!-- Honour LineageSettings.System.FORCE_SHOW_NAVBAR on this device so the on-screen bar
+         can be switched without rebooting. -->
+    <bool name="config_navBarEnabledSetting">true</bool>
 
     <!-- Indicate whether to allow the device to suspend when the screen is off
          due to the proximity sensor.  This resource should only be set to true
@@ -225,17 +229,6 @@
         <item>com.google.android.gms/com.google.android.gms.nearby.messages.service.NearbyMessagesService</item>
         <item>com.google.android.gms/com.google.android.gms.nearby.discovery.service.DiscoveryService</item>
     </string-array>
-
-    <string name="config_wlan_data_service_package" translatable="false">vendor.qti.iwlan</string>
-    <!--
-         Leave the WLAN network service unset. The vendor IWLAN network service accepts
-         requestNetworkRegistrationInfo() but never calls back, so ServiceStateTracker's poll
-         never finishes and the published ServiceState stays POWER_OFF: mobile data is then
-         never allowed, unless Wi-Fi has brought IWLAN up. IWLAN runs in legacy mode here, so
-         the framework does not need this service; without it the WLAN request completes at
-         once and the poll drains.
-    -->
-    <string name="config_qualified_networks_service_package" translatable="false">vendor.qti.iwlan</string>
 
     <!-- The KEY2 has hardware navigation keys, so there is no home handle for
          Circle to Search and no assistant entry point. Disable the gesture and

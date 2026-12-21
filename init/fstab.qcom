@@ -10,7 +10,9 @@
 # OS
 /dev/block/platform/soc/c0c4000.sdhci/by-name/system                /system                ext4   ro,barrier=1,discard                                        wait,first_stage_mount
 /dev/block/platform/soc/c0c4000.sdhci/by-name/vendor                /vendor                ext4   ro,barrier=1,discard                                        wait,first_stage_mount
-/dev/block/bootdevice/by-name/userdata   /data                  ext4   nosuid,nodev,noatime,inlinecrypt,barrier=1,noauto_da_alloc  wait,check,formattable,fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,fsverity,quota
+# Keep fileencryption=ice: first_api_level 27 selects the same FBE v1 policy
+# as LineageOS 22.2, so in-place upgrades keep existing /data readable.
+/dev/block/bootdevice/by-name/userdata   /data                  ext4   nosuid,nodev,barrier=1,noauto_da_alloc,discard,noatime,lazytime,inlinecrypt   wait,check,formattable,fileencryption=ice,quota
 
 # Firmware
 /dev/block/bootdevice/by-name/misc       /misc                  emmc   defaults                                         defaults

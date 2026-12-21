@@ -50,7 +50,10 @@
             <instance>widevine</instance>
         </interface>
     </hal>
-    <!-- Gatekeeper provided by software service, not in manifest -->
+    <!-- Gatekeeper 1.0/default is declared by the software package's VINTF
+         fragment. Do not declare it here too: checkvintf rejects the duplicate
+         FqInstance. The QTI service provides the runtime implementation; see
+         init.target.rc. -->
     <hal format="hidl">
         <name>android.hardware.graphics.allocator</name>
         <transport>hwbinder</transport>
@@ -75,6 +78,15 @@
         <version>2.0</version>
         <interface>
             <name>IMapper</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.keymaster</name>
+        <transport>hwbinder</transport>
+        <version>3.0</version>
+        <interface>
+            <name>IKeymasterDevice</name>
             <instance>default</instance>
         </interface>
     </hal>
@@ -331,16 +343,6 @@
         <interface>
             <name>IAlarm</name>
             <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="hidl">
-        <name>vendor.qti.hardware.data.iwlan</name>
-        <transport>hwbinder</transport>
-        <version>1.0</version>
-        <interface>
-            <name>IIWlan</name>
-            <instance>slot1</instance>
-            <instance>slot2</instance>
         </interface>
     </hal>
     <hal format="hidl">

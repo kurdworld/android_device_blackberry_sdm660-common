@@ -19,11 +19,13 @@
 #include <android-base/file.h>
 #include <android-base/logging.h>
 #include <android-base/properties.h>
+#include <android-base/strings.h>
 #include <fcntl.h>
 
 using ::android::base::ReadFileToString;
 using ::android::base::WriteStringToFile;
 using ::android::base::GetBoolProperty;
+using ::android::base::Trim;
 
 namespace aidl {
 namespace android {
@@ -42,6 +44,16 @@ static const std::string led_paths[] {
 static const std::string kLCDFile = "/sys/class/leds/lcd-backlight/brightness";
 static const std::string kKeyboardFile = "/sys/class/leds/keyboard-backlight/brightness";
 static const std::string kButtonsFile = "/sys/class/leds/button-backlight/brightness";
+static const std::string kButtonsEnableFile =
+        "/sys/devices/virtual/tp_device/tp_button/button_enable";
+
+static bool areButtonsEnabled() {
+    std::string value;
+    if (!ReadFileToString(kButtonsEnableFile, &value)) {
+        return true;
+    }
+    return Trim(value) != "0";
+}
 
 #define AutoHwLight(light) {.id = (int)light, .type = light, .ordinal = 0}
 
@@ -76,7 +88,9 @@ ndk::ScopedAStatus Lights::setLightState(int id, const HwLightState& state) {
             WriteToFile(kKeyboardFile, RgbaToBrightness(state.color) * BRIGHTNESS_MAX / 0xFF);
             break;
         case (int)LightType::BUTTONS:
-            WriteToFile(kButtonsFile, RgbaToBrightness(state.color) * BRIGHTNESS_MAX / 0xFF);
+            WriteToFile(kButtonsFile, areButtonsEnabled()
+                    ? RgbaToBrightness(state.color) * BRIGHTNESS_MAX / 0xFF
+                    : 0);
             break;
         case (int)LightType::NOTIFICATIONS:
             mNotification = state;
